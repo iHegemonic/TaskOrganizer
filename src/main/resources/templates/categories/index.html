@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="layout :: head('Categories')"></head>
+<body>
+<header th:replace="layout :: navbar"></header>
+
+<main class="container">
+  <h1>Categories</h1>
+
+  <div th:if="${successMessage}" class="alert success" th:text="${successMessage}">Success</div>
+  <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}">Error</div>
+
+  <div class="actions">
+    <a class="btn-glass btn-blue" th:href="@{/ui/categories/new}" style="margin-bottom: 1rem; display:inline-block;">
+      + New Category
+    </a>
+  </div>
+
+  <table class="table">
+    <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th style="width:140px;">Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="c : ${categories}">
+      <td th:text="${c.name}">Category name</td>
+      <td th:text="${c.description} ?: '-'">Description</td>
+
+      <td class="row-actions">
+        <form th:action="@{|/ui/categories/${c.id}/delete|}" method="post" style="display:inline">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button class="btn-glass btn-red" type="submit"
+                  onclick="return confirm('Delete this category?')">Delete</button>
+        </form>
+      </td>
+    </tr>
+
+    <tr th:if="${#lists.isEmpty(categories)}">
+      <td colspan="3" class="muted">No categories yet.</td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+
+</body>
+</html>

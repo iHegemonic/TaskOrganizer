@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="layout :: head(${pageTitle} ?: 'Create Task')"></head>
+<body>
+<header th:replace="layout :: navbar"></header>
+
+<main class="container">
+  <h1 th:text="${pageTitle} ?: 'Create Task'">Create Task</h1>
+
+  <form th:action="${taskId} != null ? @{|/ui/tasks/${taskId}|} : @{/ui/tasks}"
+        method="post"
+        th:object="${task}">
+    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <div class="alert error" th:if="${#fields.hasAnyErrors()}">Please fix the errors below.</div>
+
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" type="text" th:field="*{title}" placeholder="e.g. Finish report">
+      <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" rows="4" th:field="*{description}" placeholder="Optional"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="deadline">Deadline</label>
+      <input id="deadline" type="date" th:field="*{deadline}"
+             th:attr="min=${#temporals.format(#temporals.createNow(),'yyyy-MM-dd')}" />
+      <div class="error" th:if="${#fields.hasErrors('deadline')}" th:errors="*{deadline}"></div>
+    </div>
+
+    <div class="field">
+      <label for="categoryId">Category</label>
+      <select id="categoryId" th:field="*{categoryId}">
+        <option value="">-- choose --</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Tags</label>
+
+      <div th:each="tg : ${availableTags}" style="margin-bottom: 6px;">
+        <label style="margin-right: 8px;">
+          <input type="checkbox"
+                 name="tagNames"
+                 th:value="${tg.name}"
+                 th:checked="${task.tagNames != null and task.tagNames.contains(tg.name)}" />
+          <span th:text="${tg.name}">tag</span>
+        </label>
+
+        <button type="submit"
+                class="btn tiny"
+                formmethod="post"
+                th:formaction="@{/ui/tasks/tags/delete/{tagId}(tagId=${tg.id}, taskId=${taskId})}"
+                onclick="return confirm('Delete tag &quot;'+[[${tg.name}]]+'&quot;?');">×</button>
+      </div>
+
+      <input class="input mt-2" type="text" name="newTagNames" placeholder="Add new tags (comma separated)">
+      <div class="hint">Example: urgent, backend, quick</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="submit" th:text="${taskId} != null ? 'Update' : 'Create'">Create</button>
+      <a class="btn secondary" th:href="@{/ui/tasks}">Cancel</a>
+    </div>
+  </form>
+</main>
+
+</body>
+</html>

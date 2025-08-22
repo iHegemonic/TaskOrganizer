@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="layout :: head('Create Category')"></head>
+<body>
+<header th:replace="layout :: navbar"></header>
+
+<main class="container">
+    <h1>Create Category</h1>
+
+    <form th:action="@{/ui/categories}" method="post" th:object="${category}">
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="alert error" th:if="${#fields.hasAnyErrors()}">Please fix the errors below.</div>
+
+        <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" th:field="*{name}" placeholder="e.g. Work">
+            <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" rows="3" th:field="*{description}" placeholder="Optional"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn primary" type="submit">Create</button>
+            <a class="btn secondary" th:href="@{/ui/categories}">Cancel</a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>
